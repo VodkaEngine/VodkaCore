@@ -16,12 +16,12 @@ def main():
     )
     w.render(obj)
 
-    obj = square(
+    """obj = square(
         Vertex3D(-0.5, -0.5, 0),
         Vertex3D(0.5, -0.5, 0),
         Vertex3D(0.5, 0.5, 0),
         Vertex3D(-0.5, 0.5, 0)
     )
-    w.render(obj)
+    w.render(obj)"""
 
 main()

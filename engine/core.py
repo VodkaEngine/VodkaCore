@@ -95,7 +95,7 @@ class Engine:
         glUseProgram(self.shader_program)
         glBindVertexArray(obj.vao)
 
-        if not obj.ebo:
+        if obj.ebo is None:
             glDrawArrays(mode, 0, obj.n)
         else:
             glDrawElements(mode, obj.n, GL_UNSIGNED_INT, None)
