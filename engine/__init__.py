@@ -1,4 +1,4 @@
-"""Neutron Engine
+"""Vodka Engine
 A compact OpenGL engine for Python, built on top of Pygame and PyOpenGL
 
 Built by William H. (Capfund)"""

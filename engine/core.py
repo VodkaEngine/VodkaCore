@@ -63,7 +63,7 @@ class Engine:
         self.screen = None
         self.SCREEN_W = 1920
         self.SCREEN_H = 1080
-        self.TITLE = "Neutron"
+        self.TITLE = "Vodka"
         self.BG_COLOR = (0.1, 0.1, 0.1, 1)
         self.Objects = []
 

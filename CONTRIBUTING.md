@@ -1,4 +1,4 @@
-# Contributing to NeutronCore
+# Contributing to VodkaCore
 ---
 
 WIP
