@@ -1,6 +1,7 @@
 import pygame
 #from OpenGL.GL import glClear, glClearColor, GL_COLOR_BUFFER_BIT, GL_DEPTH_BUFFER_BIT
 from OpenGL.GL import *
+import glfw
 from .classes import *
 import math
 import numpy as np
@@ -12,7 +13,7 @@ def create_shader_program():
 layout (location = 0) in vec3 aPos;
 
 void main() {
-    gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);
+    gl_Position = vec4(aPos.x * 1080.0 / 1920.0, aPos.y, aPos.z, 1.0);
 }"""
 
     fragment_shader_source = """
@@ -25,7 +26,7 @@ void main()
     FragColor = vec4(1.0, 1.0, 1.0, 1.0);
 }
     """
-    
+
     vertex_shader = glCreateShader(GL_VERTEX_SHADER)
     glShaderSource(vertex_shader, vertex_shader_source)
     glCompileShader(vertex_shader)
@@ -60,10 +61,11 @@ class Engine:
         self.clock = pygame.time.Clock()
         self.fps = fps_cap
         self.screen = None
-        self.SCREEN_H = 1920
-        self.SCREEN_W = 1080
+        self.SCREEN_W = 1920
+        self.SCREEN_H = 1080
         self.TITLE = "Neutron"
         self.BG_COLOR = (0.1, 0.1, 0.1, 1)
+        self.Objects = []
 
     def init(self):
         pygame.init()
@@ -77,7 +79,7 @@ class Engine:
         )
         pygame.display.gl_set_attribute(pygame.GL_DEPTH_SIZE, 24)
 
-        self.screen = pygame.display.set_mode((self.SCREEN_H, self.SCREEN_W), pygame.OPENGL | pygame.DOUBLEBUF)
+        self.screen = pygame.display.set_mode((self.SCREEN_W, self.SCREEN_H), pygame.OPENGL | pygame.DOUBLEBUF)
         pygame.display.set_caption(self.TITLE)
 
         glClearColor(*self.BG_COLOR)
@@ -89,11 +91,28 @@ class Engine:
         self.BG_COLOR = (r / 255, g / 255, b / 255, a / 255)
         glClearColor(*self.BG_COLOR)
 
+    def render(self, obj: Obj, mode=TRIANGLES) -> None:
+        glUseProgram(self.shader_program)
+        glBindVertexArray(obj.vao)
+
+        if not obj.ebo:
+            glDrawArrays(mode, 0, obj.n)
+        else:
+            glDrawElements(mode, obj.n, GL_UNSIGNED_INT, None)
+
+        if obj in self.Objects:
+            return
+        
+        self.Objects.append(obj)
+
     def wmain(self, func):
         def wrapper(*args, **kwargs):
+            glViewport(0,0,1920,1080)
             while self.running:
                 for event in pygame.event.get():
                     if event.type == pygame.QUIT:
+                        for o in self.Objects:
+                            o.destroy()
                         self.running = False
 
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
