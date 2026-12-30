@@ -1,3 +1,6 @@
+import os
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
+
 import pygame
 #from OpenGL.GL import glClear, glClearColor, GL_COLOR_BUFFER_BIT, GL_DEPTH_BUFFER_BIT
 from OpenGL.GL import *
@@ -12,6 +15,7 @@ def create_shader_program():
 
 layout (location = 0) in vec3 aPos;
 
+
 void main() {
     gl_Position = vec4(aPos.x * 1080.0 / 1920.0, aPos.y, aPos.z, 1.0);
 }"""
@@ -20,10 +24,12 @@ void main() {
 #version 330 core
 
 out vec4 FragColor;
+uniform vec4 shaderColor;
 
 void main()
 {
-    FragColor = vec4(1.0, 1.0, 1.0, 1.0);
+    // FragColor = vec4(1.0, 1.0, 1.0, 1.0);
+    FragColor = shaderColor;
 }
     """
 
@@ -94,12 +100,22 @@ class Engine:
     def render(self, obj: Obj, mode=TRIANGLES) -> None:
         glUseProgram(self.shader_program)
         glBindVertexArray(obj.vao)
-
+        glUniform4f(
+            glGetUniformLocation(self.shader_program, "shaderColor"),
+            obj.color[0], obj.color[1], obj.color[2], obj.color[3]
+        )
+        
         if obj.ebo is None:
             glDrawArrays(mode, 0, obj.n)
         else:
             glDrawElements(mode, obj.n, GL_UNSIGNED_INT, None)
 
+        if obj in self.Objects:
+            return
+        
+        self.Objects.append(obj)
+
+    def registerObject(self, obj: Obj) -> None:
         if obj in self.Objects:
             return
         
@@ -117,6 +133,9 @@ class Engine:
 
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
                 #glClearColor(*self.BG_COLOR)
+
+                for o in self.Objects:
+                    self.render(o)
 
                 func(*args, **kwargs)
 

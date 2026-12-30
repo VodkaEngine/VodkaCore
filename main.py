@@ -6,15 +6,20 @@ import math
 w = Engine()
 w.init()
 
+obj = tri(
+    Vertex3D(-0.5, -0.5 * float(math.sqrt(3)) / 3, 0),
+    Vertex3D(0.5, -0.5 * float(math.sqrt(3)) / 3, 0),
+    Vertex3D(0, 0.5 * float(math.sqrt(3)) * 2 / 3, 0)
+)
+w.registerObject(obj)
+
 @w.wmain
 def main():
     w.setColor(91, 130, 94, 255)
-    obj = tri(
-        Vertex3D(-0.5, -0.5 * float(math.sqrt(3)) / 3, 0),
-        Vertex3D(0.5, -0.5 * float(math.sqrt(3)) / 3, 0),
-        Vertex3D(0, 0.5 * float(math.sqrt(3)) * 2 / 3, 0)
-    )
-    w.render(obj)
+
+    intensity = math.sin(pygame.time.get_ticks() / 1000) / 2 + 0.5
+    if intensity == 0: intensity += 0.5
+    obj.setColor(intensity * 255, intensity * 255, intensity * 255, 255)
 
     """obj = square(
         Vertex3D(-0.5, -0.5, 0),
