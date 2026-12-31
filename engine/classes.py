@@ -12,13 +12,26 @@ class Vertex2D:
     x: float
     y: float
 
+class RGBA:
+    def __init__(self, r: int, g: int, b: int, a: int):
+        self.r, self.g, self.b, self.a = r/255, g/255, b/255, a/255
+
+class Texture:
+    def __init__(self, data, width, height, nrChannels, id):
+        self.data = data
+        self.width = width
+        self.height = height
+        self.nrChannels = nrChannels
+        self.id = id
+
 class Obj:
-    def __init__(self, vao, vbo, ebo, n):
+    def __init__(self, vao, vbo, ebo, n, texCoords=[]):
         self.vao = vao
         self.vbo = vbo
         self.ebo = ebo
         self.n = n
-        self.color = (1.0, 1.0, 1.0, 1.0) # default
+        self.texture = RGBA(255, 0, 0, 255) # default
+        #self.texCoords = texCoords
 
     def destroy(self):
         glDeleteVertexArrays(1, [self.vao])
@@ -27,7 +40,10 @@ class Obj:
             glDeleteBuffers(1, [self.ebo])
 
     def setColor(self, r, g, b, a):
-        self.color = (r / 255, g / 255, b / 255, a / 255)
+        self.texture = RGBA(r=r, g=g, b=b, a=a)
+
+    def setTexture(self, texture: Texture):
+        self.texture = texture
 
 # ALIASES
 

@@ -14,11 +14,16 @@ def create_shader_program():
 #version 330 core
 
 layout (location = 0) in vec3 aPos;
+layout (location = 1) in vec2 aTexCoord;
+
 uniform float width;
 uniform float height;
 
+out vec2 TexCoord;
+
 void main() {
     gl_Position = vec4(aPos.x * height / width, aPos.y, aPos.z, 1.0);
+    TexCoord = aTexCoord;
 }"""
 
     fragment_shader_source = """
@@ -27,10 +32,22 @@ void main() {
 out vec4 FragColor;
 uniform vec4 shaderColor;
 
+uniform bool texturePresence;
+uniform sampler2D Texture;
+
+in vec2 TexCoord;
+
 void main()
 {
     // FragColor = vec4(1.0, 1.0, 1.0, 1.0);
-    FragColor = shaderColor;
+    if (texturePresence)
+    {
+        FragColor = texture(Texture, TexCoord);
+    }
+    else
+    {
+        FragColor = shaderColor;
+    }
 }
     """
 
@@ -126,10 +143,25 @@ class Engine:
     def render(self, obj: Obj, mode=TRIANGLES) -> None:
         glUseProgram(self.shader_program)
         glBindVertexArray(obj.vao)
-        glUniform4f(
-            glGetUniformLocation(self.shader_program, "shaderColor"),
-            obj.color[0], obj.color[1], obj.color[2], obj.color[3]
-        )
+
+        if type(obj.texture) == RGBA:
+            glUniform4f(
+                glGetUniformLocation(self.shader_program, "shaderColor"),
+                obj.texture.r, obj.texture.g, obj.texture.b, obj.texture.a
+            )
+        else: # type(obj.texture) == Texture
+            glUniform1i(
+                glGetUniformLocation(self.shader_program, "texturePresence"),
+                1
+            )
+
+            glActiveTexture(GL_TEXTURE0)
+            glBindTexture(GL_TEXTURE_2D, obj.texture.id)
+            
+            glUniform1i(
+                glGetUniformLocation(self.shader_program, "Texture"),
+                0 # GLTEXTURE0
+            )
         
         if obj.ebo is None:
             glDrawArrays(mode, 0, obj.n)
