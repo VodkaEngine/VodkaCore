@@ -135,11 +135,6 @@ class Engine:
         else:
             glDrawElements(mode, obj.n, GL_UNSIGNED_INT, None)
 
-        if obj in self.Objects:
-            return
-        
-        self.Objects.append(obj)
-
     def registerObject(self, obj: Obj) -> None:
         if obj in self.Objects:
             return
