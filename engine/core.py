@@ -145,6 +145,10 @@ class Engine:
         glBindVertexArray(obj.vao)
 
         if type(obj.texture) == RGBA:
+            glUniform1i(
+                glGetUniformLocation(self.shader_program, "texturePresence"),
+                0
+            )
             glUniform4f(
                 glGetUniformLocation(self.shader_program, "shaderColor"),
                 obj.texture.r, obj.texture.g, obj.texture.b, obj.texture.a
