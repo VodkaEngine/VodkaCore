@@ -14,10 +14,11 @@ def create_shader_program():
 #version 330 core
 
 layout (location = 0) in vec3 aPos;
-
+uniform float width;
+uniform float height;
 
 void main() {
-    gl_Position = vec4(aPos.x * 1080.0 / 1920.0, aPos.y, aPos.z, 1.0);
+    gl_Position = vec4(aPos.x * height / width, aPos.y, aPos.z, 1.0);
 }"""
 
     fragment_shader_source = """
@@ -62,13 +63,13 @@ void main()
     return program
 
 class Engine:
-    def __init__(self, fps_cap=60):
+    def __init__(self, resolution: Vertex2D, fps_cap=60):
         self.running = True
         self.clock = pygame.time.Clock()
         self.fps = fps_cap
         self.screen = None
-        self.SCREEN_W = 1920
-        self.SCREEN_H = 1080
+        self.SCREEN_W = resolution.x
+        self.SCREEN_H = resolution.y
         self.TITLE = "Vodka"
         self.BG_COLOR = (0.1, 0.1, 0.1, 1)
         self.Objects = []
@@ -92,10 +93,34 @@ class Engine:
         glEnable(GL_DEPTH_TEST)
         
         self.shader_program = create_shader_program()
+        glUseProgram(self.shader_program)
+        glUniform1f(
+            glGetUniformLocation(self.shader_program, "width"),
+            self.SCREEN_W
+        )
+        glUniform1f(
+            glGetUniformLocation(self.shader_program, "height"),
+            self.SCREEN_H
+        )
 
     def setColor(self, r, g, b, a):
         self.BG_COLOR = (r / 255, g / 255, b / 255, a / 255)
         glClearColor(*self.BG_COLOR)
+
+    def changeResolution(self, w: float | int, h: float | int):
+        self.SCREEN_W = float(w)
+        self.SCREEN_H = float(h)
+        pygame.display.set_mode((self.SCREEN_W, self.SCREEN_H), pygame.OPENGL | pygame.DOUBLEBUF)
+        glViewport(0, 0, int(self.SCREEN_W), int(self.SCREEN_H))
+        glUseProgram(self.shader_program)
+        glUniform1f(
+            glGetUniformLocation(self.shader_program, "width"),
+            self.SCREEN_W
+        )
+        glUniform1f(
+            glGetUniformLocation(self.shader_program, "height"),
+            self.SCREEN_H
+        )
 
     def render(self, obj: Obj, mode=TRIANGLES) -> None:
         glUseProgram(self.shader_program)
@@ -123,7 +148,7 @@ class Engine:
 
     def wmain(self, func):
         def wrapper(*args, **kwargs):
-            glViewport(0,0,1920,1080)
+            glViewport(0,0,int(self.SCREEN_W), int(self.SCREEN_H))
             while self.running:
                 for event in pygame.event.get():
                     if event.type == pygame.QUIT:

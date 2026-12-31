@@ -3,7 +3,7 @@ from engine.core import *
 from engine.objects import *
 import math
 
-w = Engine()
+w = Engine(Vertex2D(1024, 728))
 w.init()
 
 obj = tri(
