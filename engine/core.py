@@ -109,6 +109,13 @@ class Engine:
 
         glClearColor(*self.BG_COLOR)
         glEnable(GL_DEPTH_TEST)
+
+        glEnable(GL_BLEND)
+
+        glBlendFunc(
+            GL_SRC_ALPHA,
+            GL_ONE_MINUS_SRC_ALPHA
+        )
         
         self.shader_program = create_shader_program()
         glUseProgram(self.shader_program)
@@ -203,6 +210,8 @@ class Engine:
                 self.clock.tick(self.fps)
             for o in self.Objects:
                 o.destroy()
+            for t in self.Textures:
+                t.destroy()
             glDeleteProgram(self.shader_program)
             pygame.quit()
         return wrapper

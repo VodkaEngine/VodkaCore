@@ -24,6 +24,9 @@ class Texture:
         self.nrChannels = nrChannels
         self.id = id
 
+    def destroy(self):
+        glDeleteTextures(1, [self.id])
+
 class Obj:
     def __init__(self, vao, vbo, ebo, n, texCoords=[]):
         self.vao = vao
