@@ -4,8 +4,8 @@ os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
 #from OpenGL.GL import glClear, glClearColor, GL_COLOR_BUFFER_BIT, GL_DEPTH_BUFFER_BIT
 from OpenGL.GL import *
-import glfw
 from .classes import *
+from .textures import *
 import math
 import numpy as np
 
@@ -73,6 +73,7 @@ class Engine:
         self.TITLE = "Vodka"
         self.BG_COLOR = (0.1, 0.1, 0.1, 1)
         self.Objects = []
+        self.Textures = []
 
     def init(self):
         pygame.init()
@@ -141,6 +142,10 @@ class Engine:
         
         self.Objects.append(obj)
 
+    def registerTexture(self, texture: Texture) -> None:
+        if texture in self.Textures: return
+        self.Textures.append(texture)
+
     def wmain(self, func):
         def wrapper(*args, **kwargs):
             glViewport(0,0,int(self.SCREEN_W), int(self.SCREEN_H))
@@ -162,5 +167,6 @@ class Engine:
                 self.clock.tick(self.fps)
             for o in self.Objects:
                 o.destroy()
+            glDeleteProgram(self.shader_program)
             pygame.quit()
         return wrapper

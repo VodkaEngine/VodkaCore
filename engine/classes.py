@@ -1,21 +1,16 @@
 from OpenGL.GL import *
+from dataclasses import dataclass
 
+@dataclass(frozen=True)
 class Vertex3D:
-    def __init__(self, x: float, y: float, z: float):
-        self.x = x
-        self.y = y
-        self.z = z
+    x: float
+    y: float
+    z: float
 
-    def __repr__(self):
-        return f"Vertex3D({self.x}, {self.y}, {self.z})"
-
+@dataclass(frozen=True)
 class Vertex2D:
-    def __init__(self, x: float, y: float):
-        self.x = x
-        self.y = y
-
-    def __repr__(self):
-        return f"Vertex2D({self.x}, {self.y})"
+    x: float
+    y: float
 
 class Obj:
     def __init__(self, vao, vbo, ebo, n):
