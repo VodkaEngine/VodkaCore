@@ -152,9 +152,8 @@ class Engine:
             while self.running:
                 for event in pygame.event.get():
                     if event.type == pygame.QUIT:
-                        for o in self.Objects:
-                            o.destroy()
                         self.running = False
+                        break
 
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
                 #glClearColor(*self.BG_COLOR)
@@ -166,6 +165,7 @@ class Engine:
 
                 pygame.display.flip()
                 self.clock.tick(self.fps)
-
+            for o in self.Objects:
+                o.destroy()
             pygame.quit()
         return wrapper
